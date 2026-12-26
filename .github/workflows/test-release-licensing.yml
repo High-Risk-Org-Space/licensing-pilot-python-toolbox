@@ -1,0 +1,46 @@
+name: Test Release Licensing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  licensing:
+    uses: High-Risk-Org-Space/.github/.github/workflows/release-licensing.yml@dev
+    with:
+      workflow_repo_ref: dev
+      commit_mode: none
+      release_tag: ""
+      comment_pr: false
+      upload_artifact: true
+      write_summary: true
+      include_changelog: true
+      scan_dependencies: true
+      scan_spdx_headers: true
+      fail_on: none
+
+  verify-outputs:
+    needs: licensing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify reusable workflow outputs
+        env:
+          HAS_FINDINGS: ${{ needs.licensing.outputs.has_findings }}
+          ROOT_LICENSE: ${{ needs.licensing.outputs.root_license }}
+          CHANGED: ${{ needs.licensing.outputs.changed }}
+          SUBFOLDER_LICENSE_COUNT: ${{ needs.licensing.outputs.subfolder_license_count }}
+          DEPENDENCY_COUNT: ${{ needs.licensing.outputs.dependency_count }}
+          COPYLEFT_COUNT: ${{ needs.licensing.outputs.copyleft_count }}
+          UNKNOWN_COUNT: ${{ needs.licensing.outputs.unknown_count }}
+        run: |
+          echo "has_findings=$HAS_FINDINGS"
+          echo "root_license=$ROOT_LICENSE"
+          echo "changed=$CHANGED"
+          echo "subfolder_license_count=$SUBFOLDER_LICENSE_COUNT"
+          echo "dependency_count=$DEPENDENCY_COUNT"
+          echo "copyleft_count=$COPYLEFT_COUNT"
+          echo "unknown_count=$UNKNOWN_COUNT"
+          test "$ROOT_LICENSE" = "MISSING"
+          test "$HAS_FINDINGS" = "true"
