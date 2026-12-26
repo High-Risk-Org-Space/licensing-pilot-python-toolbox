@@ -19,6 +19,7 @@ jobs:
       include_changelog: true
       scan_dependencies: true
       scan_spdx_headers: true
+      resolve_registry_licenses: true
       fail_on: none
 
   verify-outputs:
@@ -33,7 +34,10 @@ jobs:
           SUBFOLDER_LICENSE_COUNT: ${{ needs.licensing.outputs.subfolder_license_count }}
           DEPENDENCY_COUNT: ${{ needs.licensing.outputs.dependency_count }}
           COPYLEFT_COUNT: ${{ needs.licensing.outputs.copyleft_count }}
+          THIRD_PARTY_COPYLEFT_COUNT: ${{ needs.licensing.outputs.third_party_copyleft_count }}
           UNKNOWN_COUNT: ${{ needs.licensing.outputs.unknown_count }}
+          UNRESOLVED_COUNT: ${{ needs.licensing.outputs.unresolved_count }}
+          TRIGGERED_TEMPLATE_IDS: ${{ needs.licensing.outputs.triggered_template_ids }}
         run: |
           echo "has_findings=$HAS_FINDINGS"
           echo "root_license=$ROOT_LICENSE"
@@ -41,6 +45,9 @@ jobs:
           echo "subfolder_license_count=$SUBFOLDER_LICENSE_COUNT"
           echo "dependency_count=$DEPENDENCY_COUNT"
           echo "copyleft_count=$COPYLEFT_COUNT"
+          echo "third_party_copyleft_count=$THIRD_PARTY_COPYLEFT_COUNT"
           echo "unknown_count=$UNKNOWN_COUNT"
+          echo "unresolved_count=$UNRESOLVED_COUNT"
+          echo "triggered_template_ids=$TRIGGERED_TEMPLATE_IDS"
           test "$ROOT_LICENSE" = "MISSING"
           test "$HAS_FINDINGS" = "true"
